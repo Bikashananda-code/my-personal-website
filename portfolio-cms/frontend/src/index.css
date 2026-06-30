@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Manrope', sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html:not(.dark) body {
+  background:
+    radial-gradient(circle at top left, rgba(34, 211, 238, 0.22), transparent 36%),
+    radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.16), transparent 24%),
+    linear-gradient(135deg, #f5fbff 0%, #e8f4ff 45%, #fdf7ef 100%);
+  color: #0f172a;
+}
+
+html.dark body {
+  background:
+    radial-gradient(circle at top left, rgba(34, 211, 238, 0.18), transparent 32%),
+    radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.12), transparent 20%),
+    linear-gradient(135deg, #03111f 0%, #071a2e 44%, #0b1220 100%);
+  color: #e2e8f0;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.12), transparent 30%),
+    radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.08), transparent 25%);
+  opacity: 0.9;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+@layer components {
+  .glass-panel {
+    @apply border border-white/10 bg-white/10 shadow-[0_30px_90px_-35px_rgba(15,23,42,0.8)] backdrop-blur-2xl;
+  }
+
+  .soft-panel {
+    @apply border border-white/10 bg-white/70 shadow-[0_24px_80px_-36px_rgba(15,23,42,0.35)] backdrop-blur-2xl dark:bg-white/5;
+  }
+
+  .section-shell {
+    @apply soft-panel rounded-[28px] p-6 sm:p-8;
+  }
+
+  .input-shell {
+    @apply w-full rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none focus:ring-4 focus:ring-cyan-500/10 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-400;
+  }
+
+  .textarea-shell {
+    @apply input-shell min-h-[120px] resize-y;
+  }
+
+  .field-label {
+    @apply mb-2 block text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_18px_50px_-20px_rgba(14,165,233,0.8)] hover:-translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-slate-200/70 bg-white/70 px-5 py-3 text-sm font-semibold text-slate-700 hover:-translate-y-0.5 dark:border-white/10 dark:bg-white/5 dark:text-slate-100;
+  }
+
+  .tag-pill {
+    @apply inline-flex items-center rounded-full border border-cyan-400/20 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-700 dark:text-cyan-200;
+  }
+
+  .content-prose {
+    @apply text-base leading-8 text-slate-700 dark:text-slate-300;
+  }
+
+  .content-prose h1,
+  .content-prose h2,
+  .content-prose h3 {
+    @apply mt-8 text-slate-900 dark:text-white;
+  }
+
+  .content-prose h1 {
+    @apply text-3xl font-bold;
+  }
+
+  .content-prose h2 {
+    @apply text-2xl font-bold;
+  }
+
+  .content-prose h3 {
+    @apply text-xl font-semibold;
+  }
+
+  .content-prose p {
+    @apply mt-4;
+  }
+
+  .content-prose ul,
+  .content-prose ol {
+    @apply mt-4 pl-6;
+  }
+
+  .content-prose ul {
+    @apply list-disc;
+  }
+
+  .content-prose ol {
+    @apply list-decimal;
+  }
+
+  .content-prose a {
+    @apply font-semibold text-cyan-600 underline decoration-cyan-400/50 underline-offset-4 dark:text-cyan-300;
+  }
+
+  .content-prose blockquote {
+    @apply mt-6 border-l-4 border-cyan-400/50 pl-4 italic text-slate-500 dark:text-slate-400;
+  }
+
+  .content-prose img {
+    @apply mt-6 rounded-3xl border border-white/10 shadow-xl;
+  }
+}
+
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.ql-toolbar.ql-snow {
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ql-container.ql-snow {
+  border-bottom-left-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.dark .ql-toolbar.ql-snow {
+  background: rgba(15, 23, 42, 0.82);
+}
+
+.dark .ql-container.ql-snow {
+  background: rgba(15, 23, 42, 0.86);
+}
+
+.ql-editor {
+  min-height: 18rem;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.dark .ql-editor {
+  color: #e2e8f0;
+}
+
+.ql-snow .ql-stroke {
+  stroke: currentColor;
+}
+
+.ql-snow .ql-fill {
+  fill: currentColor;
+}

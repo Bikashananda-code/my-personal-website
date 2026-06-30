@@ -1,0 +1,21 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,jsx,ts,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        cyan: {
+          50: '#ecf8ff',
+          400: '#22d3ee',
+          500: '#06b6d4',
+          600: '#0891b2',
+        }
+      }
+    },
+  },
+  plugins: [],
+  darkMode: 'class',
+}

@@ -1,0 +1,309 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    📋 PORTFOLIO UPLOAD CHECKLIST
+                         Bikash Bhattarai
+═══════════════════════════════════════════════════════════════════════════════
+
+BEFORE YOU START
+═══════════════════════════════════════════════════════════════════════════════
+
+ ☐ Have cPanel login credentials ready
+   Username: ____________________
+   Password: ____________________
+   URL: alpha.mysecurecloudserver.com:2083/
+
+ ☐ Download all files from the outputs folder:
+   ☐ index.html (REQUIRED - single file version)
+   ☐ index-external.html (OPTIONAL - if using separate files)
+   ☐ styles.css (if using index-external.html)
+   ☐ script.js (if using index-external.html)
+   ☐ UPLOAD_INSTRUCTIONS.txt (for reference)
+   ☐ QUICK_SETUP.txt (for reference)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP-BY-STEP UPLOAD
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Access cPanel
+─────────────────────────────────────────────────────────────────────────────
+ 
+ ☐ Open web browser (Chrome, Firefox, Safari, Edge)
+ 
+ ☐ Go to: https://alpha.mysecurecloudserver.com:2083/
+ 
+ ☐ Login with your credentials
+    - Username: ____________________
+    - Password: ____________________
+ 
+ ☐ Click "Log In"
+ 
+ ☐ Wait for cPanel dashboard to load
+
+
+STEP 2: Open File Manager
+─────────────────────────────────────────────────────────────────────────────
+
+ ☐ Look for "File Manager" icon in cPanel dashboard
+ 
+ ☐ Click on "File Manager"
+ 
+ ☐ Wait for it to load (may take 10-30 seconds)
+ 
+ ☐ Look for folder list on the left side
+ 
+ ☐ Click on "public_html" folder
+ 
+ ☐ This folder is now visible in the main area
+
+
+STEP 3: Choose Upload Method
+─────────────────────────────────────────────────────────────────────────────
+
+ METHOD A: Drag & Drop (Easiest) ⭐
+ ─────────────────────────────────
+ 
+ ☐ On your computer, open folder with downloaded files
+ 
+ ☐ In File Manager window, position so you can see both windows
+ 
+ ☐ Select files from your computer:
+   - If using Option 1: Select only index.html
+   - If using Option 2: Select index-external.html, styles.css, script.js
+ 
+ ☐ Drag files into File Manager window (public_html folder)
+ 
+ ☐ Release mouse button
+ 
+ ☐ Watch upload progress bar
+ 
+ ☐ Wait until 100% complete
+
+
+ METHOD B: Upload Button
+ ───────────────────────
+ 
+ ☐ In File Manager, click "Upload" button
+ 
+ ☐ Click "Select File" or "Browse"
+ 
+ ☐ Navigate to folder with your downloaded files
+ 
+ ☐ Select files:
+   - Click first file
+   - Hold Ctrl (Windows/Linux) or Cmd (Mac)
+   - Click additional files to select multiple
+ 
+ ☐ Click "Open" button
+ 
+ ☐ Files will upload
+ 
+ ☐ Wait until 100% complete
+
+
+STEP 4: Verify Upload
+─────────────────────────────────────────────────────────────────────────────
+
+ ☐ Refresh File Manager (Press F5 or click Refresh button)
+ 
+ ☐ In public_html folder, you should now see:
+   ☐ index.html (35 KB) - MUST HAVE
+   ☐ styles.css (20 KB) - if using index-external.html
+   ☐ script.js (3 KB) - if using index-external.html
+ 
+ ☐ Files are showing and have correct sizes
+ 
+ ☐ Close File Manager window
+
+
+STEP 5: If Using index-external.html - Rename It
+─────────────────────────────────────────────────────────────────────────────
+
+ (Skip this if you only uploaded index.html)
+
+ ☐ Right-click on "index-external.html" in File Manager
+ 
+ ☐ Select "Rename"
+ 
+ ☐ Change name from "index-external.html" to "index.html"
+ 
+ ☐ Click "Rename" button
+ 
+ ☐ If you had old "index.html", delete it
+   - Right-click old index.html
+   - Select "Delete"
+   - Confirm deletion
+
+
+STEP 6: Test Your Website
+─────────────────────────────────────────────────────────────────────────────
+
+ ☐ Open a new browser tab
+ 
+ ☐ Type your domain (or use cPanel domain):
+   - Your-domain.com
+   - OR your-cpanel-default-domain.com
+   - OR your.ip.address (if no domain)
+ 
+ ☐ Press Enter
+ 
+ ☐ Website should load! You should see:
+   ☐ Cyan and dark blue colors
+   ☐ 3D globe animation on right side
+   ☐ Text: "Building AI & IoT Solutions for Nepal"
+   ☐ Two buttons: "Get in Touch" and "View Projects"
+   ☐ Animated scroll indicator at bottom
+ 
+ ☐ Scroll down to see:
+   ☐ About section with stats
+   ☐ Vision section
+   ☐ Skills cards
+   ☐ Projects grid
+   ☐ Experience timeline
+   ☐ Contact section
+   ☐ Social media buttons (GitHub, LinkedIn, etc.)
+ 
+ ☐ Click buttons and links to verify they work
+ 
+ ☐ Test on mobile: Shrink browser window (or use phone)
+   - Responsive layout should adjust
+   - Text should be readable
+   - Buttons should be clickable
+
+
+STEP 7: Troubleshoot (If Not Working)
+─────────────────────────────────────────────────────────────────────────────
+
+ Issue: "404 Not Found" error
+ Solution:
+  ☐ Go back to cPanel File Manager
+  ☐ Verify files are in public_html folder (not a subfolder)
+  ☐ Check domain is pointing to public_html in cPanel settings
+  ☐ Wait 5 minutes for server to process
+
+ Issue: Website loads but no styling/animations
+ Solution:
+  ☐ If using index-external.html:
+    ☐ Verify styles.css is uploaded
+    ☐ Verify script.js is uploaded
+    ☐ Both must be in same folder as HTML file
+  ☐ Press Ctrl+Shift+Delete to clear browser cache
+  ☐ Reload page (Ctrl+R)
+  ☐ Or use index.html single-file version instead
+
+ Issue: Animations not moving
+ Solution:
+  ☐ Check JavaScript is enabled in browser
+  ☐ Try different browser (Chrome, Firefox)
+  ☐ Check browser console for errors (F12)
+
+ Issue: Slow loading
+ Solution:
+  ☐ This is normal on first load!
+  ☐ Server needs to process files
+  ☐ Subsequent loads will be faster
+  ☐ Wait 30 seconds for full load
+
+
+STEP 8: Share & Celebrate! 🎉
+─────────────────────────────────────────────────────────────────────────────
+
+ ☐ Website is live!
+ 
+ ☐ Share URL with friends, employers, collaborators
+   Portfolio URL: ____________________
+ 
+ ☐ Share on social media:
+   ☐ LinkedIn
+   ☐ Facebook
+   ☐ Instagram
+   ☐ Twitter/X
+   ☐ WhatsApp
+ 
+ ☐ Include bio: "Check out my AI & IoT portfolio built with futuristic design"
+ 
+ ☐ Tell people about your projects:
+   - Smart Agriculture System
+   - IoT Waste Management
+   - Government Digital Service Portal
+   - AI Farming Automation
+   - Smart Greenhouse Monitoring
+   - AI-Based Citizen Service
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+AFTER UPLOAD - OPTIONAL CUSTOMIZATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+ You can later customize:
+
+ ☐ Add more projects in the projects section
+ ☐ Update skills list
+ ☐ Add new timeline entries
+ ☐ Change colors (edit styles.css)
+ ☐ Add your own project images (replace emojis)
+ ☐ Create a blog section (/blog folder)
+ ☐ Add contact form (requires backend)
+ ☐ Add dark/light mode toggle
+
+ → See UPLOAD_INSTRUCTIONS.txt for customization guide
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+QUICK REFERENCE - FILE SIZES
+═════════════════════════════════════════════════════════════════════════════
+
+ OPTION A (Simplest):
+ index.html: 35 KB ←→ Upload only this one file
+
+ OPTION B (Optimized):
+ index-external.html: 15 KB ─┐
+ styles.css: 20 KB ───────────┼─→ Upload all 3 files
+ script.js: 3 KB ─────────────┘
+
+ Both options work perfectly. Option A is simpler, Option B is more scalable.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+IMPORTANT REMINDERS
+═════════════════════════════════════════════════════════════════════════════
+
+ ⚠ All files must be in public_html folder (no subfolders)
+ ⚠ HTML file must be named exactly "index.html" (case-sensitive)
+ ⚠ Don't delete other files in public_html (keep hosting files)
+ ⚠ Clear browser cache if page doesn't update (Ctrl+Shift+Delete)
+ ⚠ If using index-external.html, rename it to index.html
+ ⚠ Give server 5-10 minutes after upload to process
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+CONTACT INFORMATION (Your Details in Website)
+═════════════════════════════════════════════════════════════════════════════
+
+ Name: Bikash Bhattarai (Ananda)
+ Location: Pokhara 24, Kaskikot, Nepal
+ Email: bikashananda40@mail.com
+ Phone 1: +977-9805808089
+ Phone 2: +977-9856056205
+ 
+ Social Links (all included):
+ • GitHub: https://github.com/bikash-ananda
+ • LinkedIn: https://www.linkedin.com/in/bikash-ananda
+ • Facebook: https://www.facebook.com/bikash.bhattarai.33053
+ • Instagram: https://www.instagram.com/bikash_ananda
+ • YouTube: https://youtube.com/@bikashananda292
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+STATUS: ✅ WEBSITE READY FOR PRODUCTION
+
+Your portfolio website is complete, optimized, and ready for immediate deployment.
+All features are working, animations are smooth, and it's mobile-responsive.
+
+Good luck! 🚀
+
+═══════════════════════════════════════════════════════════════════════════════
