@@ -7,6 +7,7 @@
   <style>body{font-family:sans-serif;padding:20px}label{display:block;margin-top:8px}input,textarea{width:100%;padding:8px}button{margin-top:8px;padding:8px 12px}</style>
 </head>
 <body>
+  <p><a href="index.html">Back to homepage</a></p>
   <h1>Admin</h1>
   <section>
     <h2>Upload file (image/video)</h2>
@@ -21,6 +22,22 @@
     <label>Content (Markdown)<textarea id="postContent" rows="10"></textarea></label>
     <button id="createPost">Create Post</button>
     <div id="postResult"></div>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div id="projectList" style="margin:12px 0"></div>
+    <h3>Create / Update Project</h3>
+    <label>Project ID (leave blank for new)<input id="projectId"></label>
+    <label>Title<input id="projectTitle"></label>
+    <label>Description<textarea id="projectDescription" rows="4"></textarea></label>
+    <label>Tags (comma separated)<input id="projectTags"></label>
+    <label>Cover image URL<input id="projectCoverImage"></label>
+    <label>File links (JSON array)<input id="projectFileLinks" placeholder='["/files/a.pdf"]'></label>
+    <label>Status<input id="projectStatus" placeholder="in-progress"></label>
+    <button id="saveProject">Save Project</button>
+    <button id="clearProjectForm">Clear</button>
+    <div id="projectResult"></div>
   </section>
 
   <section>
@@ -46,6 +63,93 @@ document.getElementById('createPost').addEventListener('click', async ()=>{
   const res=await fetch('/post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content})});
   const j=await res.json(); document.getElementById('postResult').innerText=JSON.stringify(j);
 });
+
+const projectList=document.getElementById('projectList');
+const projectResult=document.getElementById('projectResult');
+
+async function refreshProjects(){
+  const res=await fetch('/api/projects');
+  const projects=await res.json();
+  if(!projects.length){
+    projectList.innerHTML='<p>No projects yet.</p>'; return;
+  }
+  projectList.innerHTML = projects.map(project => `
+    <div style="border:1px solid #ddd;padding:8px;margin-bottom:8px">
+      <strong>${project.title}</strong> (${project.status})<br>
+      ${project.description || ''}<br>
+      <small>Tags: ${project.tags.join(', ')}</small><br>
+      <button data-id="${project.id}" class="edit-project">Edit</button>
+      <button data-id="${project.id}" class="delete-project">Delete</button>
+    </div>
+  `).join('');
+}
+
+async function fillProjectForm(project){
+  document.getElementById('projectId').value = project.id || '';
+  document.getElementById('projectTitle').value = project.title || '';
+  document.getElementById('projectDescription').value = project.description || '';
+  document.getElementById('projectTags').value = (project.tags || []).join(', ');
+  document.getElementById('projectCoverImage').value = project.cover_image || '';
+  document.getElementById('projectFileLinks').value = JSON.stringify(project.file_links || []);
+  document.getElementById('projectStatus').value = project.status || 'in-progress';
+}
+
+projectList.addEventListener('click', async (event)=>{
+  const target=event.target;
+  if(target.classList.contains('edit-project')){
+    const id=target.getAttribute('data-id');
+    const res=await fetch(`/api/projects/${id}`);
+    const project=await res.json();
+    fillProjectForm(project);
+  }
+  if(target.classList.contains('delete-project')){
+    const id=target.getAttribute('data-id');
+    if(!confirm('Delete this project?')) return;
+    const res=await fetch(`/api/projects/${id}`, {method:'DELETE'});
+    const result=await res.json();
+    projectResult.innerText=JSON.stringify(result);
+    refreshProjects();
+  }
+});
+
+document.getElementById('saveProject').addEventListener('click', async ()=>{
+  const id=document.getElementById('projectId').value;
+  const payload={
+    title: document.getElementById('projectTitle').value,
+    description: document.getElementById('projectDescription').value,
+    tags: document.getElementById('projectTags').value.split(',').map(tag=>tag.trim()).filter(Boolean),
+    cover_image: document.getElementById('projectCoverImage').value,
+    file_links: JSON.parse(document.getElementById('projectFileLinks').value || '[]'),
+    status: document.getElementById('projectStatus').value || 'in-progress'
+  };
+  const res=await fetch('/api/projects' + (id ? `/${id}` : ''), {
+    method: id ? 'PUT' : 'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  });
+  const data=await res.json();
+  projectResult.innerText=JSON.stringify(data);
+  refreshProjects();
+  document.getElementById('projectId').value='';
+  document.getElementById('projectTitle').value='';
+  document.getElementById('projectDescription').value='';
+  document.getElementById('projectTags').value='';
+  document.getElementById('projectCoverImage').value='';
+  document.getElementById('projectFileLinks').value='';
+  document.getElementById('projectStatus').value='';
+});
+
+document.getElementById('clearProjectForm').addEventListener('click', ()=>{
+  document.getElementById('projectId').value='';
+  document.getElementById('projectTitle').value='';
+  document.getElementById('projectDescription').value='';
+  document.getElementById('projectTags').value='';
+  document.getElementById('projectCoverImage').value='';
+  document.getElementById('projectFileLinks').value='';
+  document.getElementById('projectStatus').value='';
+});
+
+refreshProjects();
 
 const chatLog=document.getElementById('chatLog');
 document.getElementById('sendChat').addEventListener('click', async ()=>{

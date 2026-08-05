@@ -339,6 +339,40 @@ All instructions are clear, simple, and don't require technical knowledge!
 
 
 ════════════════════════════════════════════════════════════════════════════════
+💬 CHATBOT BACKEND & WEBPAGE DETAILS
+════════════════════════════════════════════════════════════════════════════════
+
+Backend stack:
+• Node.js + Express.js server in `server.js`
+• Uses `cors`, `express.json()`, `express.urlencoded()` and `multer` for file uploads
+• Serves the site from the `public_html` folder with `express.static(public_html)`
+• Chat endpoint: `POST /chat`
+• The chatbot backend forwards requests to OpenAI Chat Completions API:
+  - `https://api.openai.com/v1/chat/completions`
+  - Model: `gpt-3.5-turbo`
+• Requires an API key via `Authorization: Bearer <key>` header or `OPENAI_API_KEY` environment variable
+• The backend also supports:
+  - `POST /upload` for general file uploads
+  - `POST /upload-icon` for icon uploads to `public_html/images/icons`
+  - `POST /post` for saving markdown content files to `public_html/content`
+
+Webpage details:
+• Single-page portfolio built with static HTML, CSS and vanilla JavaScript
+• Sections included:
+  - Hero
+  - About
+  - Vision
+  - Skills
+  - Projects
+  - Experience
+  - Contact
+• Contact section now uses local SVG icons and clickable links for email, phone, and location
+• Social media links open in new tabs to GitHub, LinkedIn, Facebook, Instagram, and YouTube
+• Chat widget is embedded directly in `index.html` and sends messages to `/api/chat` or `/chat` depending on the page setup
+• Styles are defined in `styles.css` using CSS variables, responsive layouts, and hover animations
+• The site is designed for both desktop and mobile with touch-friendly controls and accessible links
+
+════════════════════════════════════════════════════════════════════════════════
 🎯 NEXT STEPS (After Upload)
 ════════════════════════════════════════════════════════════════════════════════
 

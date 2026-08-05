@@ -14,6 +14,7 @@
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <style>
         .social-icon{width:28px;height:28px;display:inline-block;vertical-align:middle}
         .icon-inline{width:20px;height:20px;display:inline-block;vertical-align:middle}
@@ -35,12 +36,15 @@
     <!-- HEADER -->
     <header>
         <div class="header-content">
-            <a href="#" class="logo">  Bikash Bhattarai</a>
+            <a href="index.html" class="logo">  Bikash Bhattarai</a>
             <nav>
+                <a href="index.html">Home</a>
                 <a href="#about">About</a>
                 <a href="#vision">Vision</a>
                 <a href="#skills">Skills</a>
                 <a href="#projects">Projects</a>
+                <a href="innovation.html">Innovation</a>
+                <a href="gallery.html">Gallery</a>
                 <a href="#experience">Experience</a>
                 <a href="#contact">Contact</a>
             </nav>
@@ -48,10 +52,10 @@
     </header>
 
     <!-- HERO SECTION -->
-    <section class="hero">
-        <div class="globe-container">
-            <div class="globe">🌐</div>
-        </div>
+    <section class="hero" id="hero">
+        <canvas class="hero-media" id="heroMedia" aria-hidden="true"></canvas>
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="globe-container" id="heroGlobeContainer" aria-hidden="true"></div>
         <div class="hero-content">
             <div class="tagline"> AI & IoT INNOVATOR</div>
             <h1 class="ai-title">Building AI & IoT Solutions for Nepal</h1>
@@ -95,7 +99,7 @@
                 </div>
             </div>
             <div class="about-image">
-                <img src="images/profile.jpg.jpg" alt="Bikash Bhattarai" class="profile-image" style="width:300px;height:300px;object-fit:cover;border-radius:12px;border:3px solid rgba(0,217,255,0.12);box-shadow:0 6px 18px rgba(0,0,0,0.15);" />
+                <img src="images/profile.jpg.jpg" alt="Bikash Bhattarai" class="profile-image about-profile-image" />
             </div>
         </div>
     </section>
@@ -121,16 +125,46 @@
         <h2 class="section-title">Core Competencies</h2>
         <div class="skills-grid">
             <div class="skill-card">
+                <div class="robot-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" role="img">
+                        <circle cx="50" cy="28" r="12"></circle>
+                        <rect x="36" y="42" width="28" height="34" rx="8"></rect>
+                        <line x1="32" y1="48" x2="18" y2="32"></line>
+                        <line x1="68" y1="48" x2="82" y2="32"></line>
+                        <line x1="42" y1="76" x2="34" y2="92"></line>
+                        <line x1="58" y1="76" x2="66" y2="92"></line>
+                    </svg>
+                </div>
                 <div class="skill-icon">🤖</div>
                 <div class="skill-title">AI & Machine Learning</div>
                 <div class="skill-items">TensorFlow • OpenCV • Python • Deep Learning</div>
             </div>
             <div class="skill-card">
+                <div class="robot-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" role="img">
+                        <circle cx="50" cy="28" r="12"></circle>
+                        <rect x="36" y="42" width="28" height="34" rx="8"></rect>
+                        <line x1="32" y1="48" x2="18" y2="32"></line>
+                        <line x1="68" y1="48" x2="82" y2="32"></line>
+                        <line x1="42" y1="76" x2="34" y2="92"></line>
+                        <line x1="58" y1="76" x2="66" y2="92"></line>
+                    </svg>
+                </div>
                 <div class="skill-icon">📡</div>
                 <div class="skill-title">IoT Systems</div>
                 <div class="skill-items">Raspberry Pi • Arduino • MQTT • Embedded Systems</div>
             </div>
             <div class="skill-card">
+                <div class="robot-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" role="img">
+                        <circle cx="50" cy="28" r="12"></circle>
+                        <rect x="36" y="42" width="28" height="34" rx="8"></rect>
+                        <line x1="32" y1="48" x2="18" y2="32"></line>
+                        <line x1="68" y1="48" x2="82" y2="32"></line>
+                        <line x1="42" y1="76" x2="34" y2="92"></line>
+                        <line x1="58" y1="76" x2="66" y2="92"></line>
+                    </svg>
+                </div>
                 <div class="skill-icon">⚙️</div>
                 <div class="skill-title">Automation & Robotics</div>
                 <div class="skill-items">ROS • Control Systems • Robotics • Linux</div>
@@ -158,6 +192,16 @@
         <h2 class="section-title">Featured Projects</h2>
         <div class="projects-grid">
             <div class="project-card">
+                <div class="robot-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" role="img">
+                        <circle cx="50" cy="28" r="12"></circle>
+                        <rect x="36" y="42" width="28" height="34" rx="8"></rect>
+                        <line x1="32" y1="48" x2="18" y2="32"></line>
+                        <line x1="68" y1="48" x2="82" y2="32"></line>
+                        <line x1="42" y1="76" x2="34" y2="92"></line>
+                        <line x1="58" y1="76" x2="66" y2="92"></line>
+                    </svg>
+                </div>
                 <div class="project-image">🌾</div>
                 <div class="project-info">
                     <h3 class="project-title">Smart Agriculture System</h3>
@@ -171,6 +215,16 @@
             </div>
 
             <div class="project-card">
+                <div class="robot-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 100 100" role="img">
+                        <circle cx="50" cy="28" r="12"></circle>
+                        <rect x="36" y="42" width="28" height="34" rx="8"></rect>
+                        <line x1="32" y1="48" x2="18" y2="32"></line>
+                        <line x1="68" y1="48" x2="82" y2="32"></line>
+                        <line x1="42" y1="76" x2="34" y2="92"></line>
+                        <line x1="58" y1="76" x2="66" y2="92"></line>
+                    </svg>
+                </div>
                 <div class="project-image">♻️</div>
                 <div class="project-info">
                     <h3 class="project-title">IoT Waste Management</h3>
@@ -287,35 +341,41 @@
             <p class="contact-subtitle">Whether you're interested in collaboration, investment, or just want to chat about AI & IoT—reach out!</p>
             
             <div class="contact-info">
-                <div class="contact-item">
-                    <div class="contact-label"><img src="images/icons/mail.svg" alt="Email" class="icon-inline" style="width:20px; vertical-align:middle; margin-right:6px;"> Email</div>
-                    <div class="contact-value">bikashananda40@mail.com</div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-label"><img src="images/icons/phone.svg" alt="Phone" class="icon-inline" style="width:20px; vertical-align:middle; margin-right:6px;"> Phone</div>
-                    <div class="contact-value">+977-9805808089</div>
-                </div>
-                <div class="contact-item">
-                    <div class="contact-label"><img src="images/icons/map-pin.svg" alt="Location" class="icon-inline" style="width:20px; vertical-align:middle; margin-right:6px;"> Location</div>
-                    <div class="contact-value">Pokhara 24, Kaskikot, Nepal</div>
-                </div>
+                                <div class="contact-item">
+                                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=bikashananda40@mail.com" target="_blank" rel="noopener noreferrer" title="Compose email to bikashananda40@mail.com" aria-label="Compose email to bikashananda40@mail.com" class="icon-link">
+                                            <div class="contact-label"><img src="assets/icons/gmail.svg" alt="Email" class="icon-inline"> Email</div>
+                                            <div class="contact-value">bikashananda40@mail.com</div>
+                                        </a>
+                                </div>
+                                <div class="contact-item">
+                                        <a href="tel:+9779805808089" aria-label="Call +977 9805808089" class="icon-link">
+                                            <div class="contact-label"><img src="assets/icons/phone.svg" alt="Phone" class="icon-inline"> Phone</div>
+                                            <div class="contact-value">+977-9805808089</div>
+                                        </a>
+                                </div>
+                                <div class="contact-item">
+                                        <a href="https://www.google.com/maps?q=28.25303632103068,83.90376997521814" target="_blank" rel="noopener noreferrer" aria-label="Open location in Google Maps" class="icon-link">
+                                            <div class="contact-label"><img src="assets/icons/location.svg" alt="Location" class="icon-inline"> Location</div>
+                                            <div class="contact-value">Pokhara 24, Kaskikot, Nepal</div>
+                                        </a>
+                                </div>
             </div>
 
             <div class="social-links">
-                <a href="https://github.com/bikash-ananda" class="social-btn" title="GitHub">
-                    <img src="images/icons/github.svg" alt="GitHub" class="social-icon" style="width:28px; vertical-align:middle;">
+                <a href="https://github.com/bikash-ananda" class="social-btn" title="GitHub" aria-label="Open GitHub profile" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/icons/github.svg" alt="GitHub" class="social-icon">
                 </a>
-                <a href="https://www.linkedin.com/in/bikash-ananda" class="social-btn" title="LinkedIn">
-                    <img src="images/icons/linkedin.svg" alt="LinkedIn" class="social-icon" style="width:28px; vertical-align:middle;">
+                <a href="https://www.linkedin.com/in/bikash-ananda" class="social-btn" title="LinkedIn" aria-label="Open LinkedIn profile" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/icons/linkedin.svg" alt="LinkedIn" class="social-icon">
                 </a>
-                <a href="https://www.facebook.com/bikash.bhattarai.33053" class="social-btn" title="Facebook">
-                    <img src="images/icons/facebook.svg" alt="Facebook" class="social-icon" style="width:28px; vertical-align:middle;">
+                <a href="https://www.facebook.com/bikash.bhattarai.33053" class="social-btn" title="Facebook" aria-label="Open Facebook profile" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/icons/facebook.svg" alt="Facebook" class="social-icon">
                 </a>
-                <a href="https://www.instagram.com/bikash_ananda" class="social-btn" title="Instagram">
-                    <img src="images/icons/instagram.svg" alt="Instagram" class="social-icon" style="width:28px; vertical-align:middle;">
+                <a href="https://www.instagram.com/bikash_ananda" class="social-btn" title="Instagram" aria-label="Open Instagram profile" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/icons/instagram.svg" alt="Instagram" class="social-icon">
                 </a>
-                <a href="https://youtube.com/@bikashananda292" class="social-btn" title="YouTube">
-                    <img src="images/icons/youtube.svg" alt="YouTube" class="social-icon" style="width:28px; vertical-align:middle;">
+                <a href="https://youtube.com/@bikashananda292" class="social-btn" title="YouTube" aria-label="Open YouTube channel" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/icons/youtube.svg" alt="YouTube" class="social-icon">
                 </a>
             </div>
         </div>
@@ -325,10 +385,14 @@
     <footer>
         <p>&copy; 2025 Bikash Bhattarai. Building AI & IoT solutions for Nepal. | All rights reserved.</p>
         <p class="footer-credit">Crafted with  for innovation, accessibility, and sustainable technology.</p>
-        <p class="footer-credit"><a href="admin-icons.html" style="color: var(--primary); text-decoration: none;">Upload or replace social icons</a></p>
+        <p class="footer-credit"><a href="innovation.html" class="footer-link">Innovation & Manufacturing</a></p>
+        <p class="footer-credit"><a href="gallery.html" class="footer-link">Open Gallery</a></p>
+        <p class="footer-credit"><a href="contact.html" class="footer-link">Open Contact Page</a></p>
+        <p class="footer-credit"><a href="admin-icons.html" class="footer-link">Upload or replace social icons</a></p>
     </footer>
 
     <!-- Scripts -->
+        <script src="atom-3d.js"></script>
         <script src="script.js"></script>
         <!-- Chat widget -->
         <div id="chatToggle" style="position:fixed;right:20px;bottom:20px;z-index:9999">
@@ -526,27 +590,79 @@
                         if (attachmentsMsgEl){ setTimeout(()=>attachmentsMsgEl.remove(), 3000); }
 
                         // 2) post message
-                        const payload = { sessionId, message: text, metadata: { attachments: attachmentsMeta } };
-                        const res = await fetch('/api/chat/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                        const j = await res.json();
-                        thinking.remove();
+                        const payload = { sessionId, message: text, metadata: { attachments: attachmentsMeta }, stream: true };
+                        const eventSource = new EventSource('/api/chat/message?stream=true', { withCredentials: false });
+                        const assistantNode = document.createElement('div');
+                        assistantNode.style.margin = '6px 0';
+                        const assistantText = document.createElement('div');
+                        assistantText.textContent = 'Bikash: ';
+                        assistantNode.appendChild(assistantText);
+                        chatMessages.appendChild(assistantNode);
+                        scrollToBottom();
 
-                        // Render assistant reply safely
-                        if (j.escalate && j.waLink){
-                            const container = document.createElement('div');
-                            container.appendChild(safeTextNode('Bikash: ' + (j.assistant || 'This requires escalation.')));
-                            const btn = document.createElement('a');
-                            btn.href = j.waLink; btn.target='_blank'; btn.rel='noopener noreferrer';
-                            btn.style.display='inline-block'; btn.style.marginTop='6px'; btn.style.padding='6px 10px'; btn.style.background='#25D366'; btn.style.color='#fff'; btn.style.borderRadius='6px'; btn.style.textDecoration='none';
-                            btn.textContent = 'Continue on WhatsApp';
-                            container.appendChild(btn);
-                            appendAssistantMessage(container);
-                        } else {
-                            appendAssistantMessage(j.assistant || j.reply || JSON.stringify(j));
-                        }
+                        eventSource.onmessage = event => {
+                            try {
+                                const data = JSON.parse(event.data);
+                                if (data.sessionId) {
+                                    sessionId = data.sessionId;
+                                    localStorage.setItem(LS_KEY, sessionId);
+                                }
+                                if (data.escalate && data.waLink) {
+                                    const btn = document.createElement('a');
+                                    btn.href = data.waLink; btn.target = '_blank'; btn.rel = 'noopener noreferrer';
+                                    btn.style.display = 'inline-block';
+                                    btn.style.marginTop = '6px';
+                                    btn.style.padding = '6px 10px';
+                                    btn.style.background = '#25D366';
+                                    btn.style.color = '#fff';
+                                    btn.style.borderRadius = '6px';
+                                    btn.style.textDecoration = 'none';
+                                    btn.textContent = 'Continue on WhatsApp';
+                                    assistantNode.appendChild(btn);
+                                }
+                            } catch (err) {
+                                console.warn('Stream parse failed', err);
+                            }
+                        };
 
-                        // Save any attachments displayed as links
-                        if (j.sessionId){ sessionId = j.sessionId; localStorage.setItem(LS_KEY, sessionId); }
+                        eventSource.addEventListener('done', event => {
+                            thinking.remove();
+                            eventSource.close();
+                        });
+
+                        eventSource.addEventListener('error', () => {
+                            thinking.remove();
+                            eventSource.close();
+                            appendAssistantMessage('The chat service is not reachable—please try again later.');
+                        });
+
+                        eventSource.onopen = () => {
+                            fetch('/api/chat/message', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            }).catch(err => {
+                                thinking.remove();
+                                eventSource.close();
+                                appendAssistantMessage('The chat service is not reachable—please try again later.');
+                                console.error('Chat send error', err);
+                            });
+                        };
+
+                        eventSource.onerror = err => {
+                            console.error('EventSource error', err);
+                        };
+
+                        eventSource.addEventListener('message', event => {
+                            if (event.data === '[DONE]') return;
+                            try {
+                                const delta = event.data;
+                                assistantText.textContent = 'Bikash: ' + (assistantText.textContent.slice(7) + delta);
+                                scrollToBottom();
+                            } catch (err) {
+                                console.warn('Append stream chunk failed', err);
+                            }
+                        });
                     } catch (err){
                         try { thinking.remove(); } catch {}
                         appendAssistantMessage('The chat service is not reachable—please try again later.');

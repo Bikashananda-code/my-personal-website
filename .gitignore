@@ -26,3 +26,15 @@ build/
 # Local data/storage
 portfolio-cms/backend/data/
 portfolio-cms/backend/uploads/
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Runtime files
+*.pid
+*.lock
+
+# Temporary files
+*.tmp
+*.temp
