@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
@@ -5,7 +6,7 @@ const fs = require('fs');
 const fetch = require('node-fetch');
 const cors = require('cors');
 const FormData = require('form-data');
-const Database = require('better-sqlite3');
+const mysql = require('mysql2/promise');
 const pdfParse = require('pdf-parse');
 
 const app = express();
@@ -14,8 +15,6 @@ const siteRoot = path.join(__dirname, 'public_html');
 const uploadsDir = path.join(siteRoot, 'uploads');
 const contentDir = path.join(siteRoot, 'content');
 const iconsDir = path.join(siteRoot, 'images', 'icons');
-const dbPath = path.join(__dirname, 'chat.db');
-const contentDbPath = path.join(__dirname, 'portfolio.db');
 
 const WHATSAPP_HANDOFF_URL = process.env.WHATSAPP_HANDOFF_URL || 'https://wa.me/977XXXXXXXXXX?text=Hi%20Bikash%2C%20I%20need%20help';
 const DAILY_TOKEN_CAP = Number(process.env.DAILY_TOKEN_CAP || 12000);
@@ -29,148 +28,232 @@ fs.mkdirSync(uploadsDir, { recursive: true });
 fs.mkdirSync(contentDir, { recursive: true });
 fs.mkdirSync(iconsDir, { recursive: true });
 
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+// ---------------------------------------------------------------------------
+// DATABASE CONNECTION (MySQL, replacing the old SQLite file-based database)
+// ---------------------------------------------------------------------------
+// A "pool" keeps several ready-to-use connections open and reuses them,
+// instead of opening/closing a new connection per query. This is the
+// standard approach for a web server talking to MySQL.
+//
+// We use ONE database (not two separate files like before) with all tables
+// inside it, since MySQL organizes everything under one database name.
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
 
-const contentDb = new Database(contentDbPath);
-contentDb.pragma('journal_mode = WAL');
+async function initDb() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS sessions (
+      session_id VARCHAR(255) PRIMARY KEY,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      metadata TEXT
+    )
+  `);
 
-db.prepare(`
-  CREATE TABLE IF NOT EXISTS sessions (
-    session_id TEXT PRIMARY KEY,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    metadata TEXT
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS messages (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      session_id VARCHAR(255) NOT NULL,
+      role ENUM('system','user','assistant','tool') NOT NULL,
+      content TEXT NOT NULL,
+      metadata TEXT,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
+    )
+  `);
 
-db.prepare(`
-  CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    session_id TEXT NOT NULL,
-    role TEXT NOT NULL CHECK(role IN ('system','user','assistant','tool')),
-    content TEXT NOT NULL,
-    metadata TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS attachments (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      session_id VARCHAR(255) NOT NULL,
+      filename VARCHAR(500) NOT NULL,
+      stored_path VARCHAR(500) NOT NULL,
+      mime_type VARCHAR(255) NOT NULL,
+      description TEXT,
+      analysis TEXT,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
+    )
+  `);
 
-db.prepare(`
-  CREATE TABLE IF NOT EXISTS attachments (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    session_id TEXT NOT NULL,
-    filename TEXT NOT NULL,
-    stored_path TEXT NOT NULL,
-    mime_type TEXT NOT NULL,
-    description TEXT,
-    analysis TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(session_id) REFERENCES sessions(session_id) ON DELETE CASCADE
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS daily_usage (
+      date DATE PRIMARY KEY,
+      tokens_used INT NOT NULL DEFAULT 0,
+      cost_usd DOUBLE NOT NULL DEFAULT 0.0
+    )
+  `);
 
-db.prepare(`
-  CREATE TABLE IF NOT EXISTS daily_usage (
-    date TEXT PRIMARY KEY,
-    tokens_used INTEGER NOT NULL DEFAULT 0,
-    cost_usd REAL NOT NULL DEFAULT 0.0
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS projects (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(500) NOT NULL,
+      description TEXT,
+      tags TEXT,
+      cover_image VARCHAR(500),
+      file_links TEXT,
+      status VARCHAR(50) DEFAULT 'in-progress',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-db.prepare('CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id)').run();
-db.prepare('CREATE INDEX IF NOT EXISTS idx_attachments_session ON attachments(session_id)').run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS blog_posts (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(500) NOT NULL,
+      slug VARCHAR(500) NOT NULL UNIQUE,
+      summary TEXT,
+      content TEXT,
+      cover_image VARCHAR(500),
+      published_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-contentDb.prepare(`
-  CREATE TABLE IF NOT EXISTS projects (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    description TEXT,
-    tags TEXT,
-    cover_image TEXT,
-    file_links TEXT,
-    status TEXT DEFAULT 'in-progress',
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS gallery_items (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      caption VARCHAR(500) NOT NULL,
+      category VARCHAR(255) NOT NULL,
+      file_url VARCHAR(500) NOT NULL,
+      uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-contentDb.prepare(`
-  CREATE TABLE IF NOT EXISTS blog_posts (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    slug TEXT NOT NULL UNIQUE,
-    summary TEXT,
-    content TEXT,
-    cover_image TEXT,
-    published_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS innovations (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(500) NOT NULL,
+      description TEXT,
+      stage VARCHAR(50) DEFAULT 'concept',
+      content TEXT,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-contentDb.prepare(`
-  CREATE TABLE IF NOT EXISTS gallery_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    caption TEXT NOT NULL,
-    category TEXT NOT NULL,
-    file_url TEXT NOT NULL,
-    uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`).run();
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS articles (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(500) NOT NULL,
+      summary TEXT,
+      content TEXT,
+      source_links TEXT,
+      published_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 
-contentDb.prepare(`
-  CREATE TABLE IF NOT EXISTS innovations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    description TEXT,
-    stage TEXT DEFAULT 'concept',
-    content TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`).run();
+  // MySQL: an index can't be created "IF NOT EXISTS" the same way in older
+  // versions, so we try/catch and ignore the "duplicate key name" error if
+  // the index already exists from a previous run.
+  const safeIndex = async (sql) => {
+    try {
+      await pool.query(sql);
+    } catch (err) {
+      if (err.code !== 'ER_DUP_KEYNAME') throw err;
+    }
+  };
 
-contentDb.prepare(`
-  CREATE TABLE IF NOT EXISTS articles (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    summary TEXT,
-    content TEXT,
-    source_links TEXT,
-    published_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`).run();
+  await safeIndex('CREATE INDEX idx_messages_session ON messages(session_id)');
+  await safeIndex('CREATE INDEX idx_attachments_session ON attachments(session_id)');
+  await safeIndex('CREATE INDEX idx_projects_status ON projects(status)');
+  await safeIndex('CREATE INDEX idx_blog_posts_slug ON blog_posts(slug)');
+  await safeIndex('CREATE INDEX idx_gallery_category ON gallery_items(category)');
+  await safeIndex('CREATE INDEX idx_innovations_stage ON innovations(stage)');
+}
 
-contentDb.prepare('CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status)').run();
-contentDb.prepare('CREATE INDEX IF NOT EXISTS idx_blog_posts_slug ON blog_posts(slug)').run();
-contentDb.prepare('CREATE INDEX IF NOT EXISTS idx_gallery_category ON gallery_items(category)').run();
-contentDb.prepare('CREATE INDEX IF NOT EXISTS idx_innovations_stage ON innovations(stage)').run();
+// ---------------------------------------------------------------------------
+// DATABASE HELPER FUNCTIONS
+// ---------------------------------------------------------------------------
+// Each of these replaces one of the old db.prepare(...).run()/.get()/.all()
+// statements. They are now async functions that must be awaited by callers.
 
-const getSession = db.prepare('SELECT * FROM sessions WHERE session_id = ?');
-const createSession = db.prepare('INSERT OR IGNORE INTO sessions(session_id, metadata) VALUES (?, ?)');
-const touchSession = db.prepare('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE session_id = ?');
-const insertMessage = db.prepare('INSERT INTO messages(session_id, role, content, metadata) VALUES (?, ?, ?, ?)');
-const getSessionMessages = db.prepare('SELECT role, content, metadata FROM messages WHERE session_id = ? ORDER BY id ASC');
-const insertAttachment = db.prepare('INSERT INTO attachments(session_id, filename, stored_path, mime_type, description, analysis) VALUES (?, ?, ?, ?, ?, ?)');
-const getAttachments = db.prepare('SELECT filename, stored_path, mime_type, description, analysis FROM attachments WHERE session_id = ?');
-const getDailyUsage = db.prepare('SELECT * FROM daily_usage WHERE date = ?');
-const upsertDailyUsage = db.prepare(`
-  INSERT INTO daily_usage(date, tokens_used, cost_usd)
-  VALUES (?, ?, ?)
-  ON CONFLICT(date) DO UPDATE SET
-    tokens_used = daily_usage.tokens_used + excluded.tokens_used,
-    cost_usd = daily_usage.cost_usd + excluded.cost_usd
-`);
+async function getSession(sessionId) {
+  const [rows] = await pool.query('SELECT * FROM sessions WHERE session_id = ?', [sessionId]);
+  return rows[0] || null;
+}
+
+async function createSession(sessionId, metadata) {
+  // INSERT IGNORE = MySQL's equivalent of SQLite's INSERT OR IGNORE.
+  // If a row with this session_id already exists, do nothing instead of erroring.
+  await pool.query('INSERT IGNORE INTO sessions(session_id, metadata) VALUES (?, ?)', [sessionId, metadata]);
+}
+
+async function touchSession(sessionId) {
+  await pool.query('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE session_id = ?', [sessionId]);
+}
+
+async function insertMessage(sessionId, role, content, metadata) {
+  const [result] = await pool.query(
+    'INSERT INTO messages(session_id, role, content, metadata) VALUES (?, ?, ?, ?)',
+    [sessionId, role, content, metadata]
+  );
+  return result.insertId;
+}
+
+async function getSessionMessages(sessionId) {
+  const [rows] = await pool.query(
+    'SELECT role, content, metadata FROM messages WHERE session_id = ? ORDER BY id ASC',
+    [sessionId]
+  );
+  return rows;
+}
+
+async function insertAttachment(sessionId, filename, storedPath, mimeType, description, analysis) {
+  const [result] = await pool.query(
+    'INSERT INTO attachments(session_id, filename, stored_path, mime_type, description, analysis) VALUES (?, ?, ?, ?, ?, ?)',
+    [sessionId, filename, storedPath, mimeType, description, analysis]
+  );
+  return result.insertId;
+}
+
+async function updateAttachmentAnalysis(id, analysis) {
+  await pool.query('UPDATE attachments SET analysis = ? WHERE id = ?', [analysis, id]);
+}
+
+async function getAttachments(sessionId) {
+  const [rows] = await pool.query(
+    'SELECT filename, stored_path, mime_type, description, analysis FROM attachments WHERE session_id = ?',
+    [sessionId]
+  );
+  return rows;
+}
+
+async function getDailyUsage(dateKey) {
+  const [rows] = await pool.query('SELECT * FROM daily_usage WHERE date = ?', [dateKey]);
+  return rows[0] || null;
+}
+
+async function upsertDailyUsage(dateKey, tokens, costUsd) {
+  // ON DUPLICATE KEY UPDATE = MySQL's equivalent of SQLite's
+  // "ON CONFLICT ... DO UPDATE SET".
+  await pool.query(
+    `INSERT INTO daily_usage(date, tokens_used, cost_usd)
+     VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       tokens_used = tokens_used + VALUES(tokens_used),
+       cost_usd = cost_usd + VALUES(cost_usd)`,
+    [dateKey, tokens, costUsd]
+  );
+}
 
 function getTodayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function capReached() {
-  const row = getDailyUsage.get(getTodayKey());
+async function capReached() {
+  const row = await getDailyUsage(getTodayKey());
   return !!row && (row.tokens_used >= DAILY_TOKEN_CAP || row.cost_usd >= DAILY_SPEND_CAP);
 }
 
-function recordDailyUsage(tokens, costUsd) {
+async function recordDailyUsage(tokens, costUsd) {
   if (!tokens && !costUsd) return;
-  upsertDailyUsage.run(getTodayKey(), Number(tokens || 0), Number(costUsd || 0));
+  await upsertDailyUsage(getTodayKey(), Number(tokens || 0), Number(costUsd || 0));
 }
 
 function approximateTokens(text) {
@@ -309,72 +392,100 @@ function serializeProject(row) {
   };
 }
 
-function createProjectRecord(data) {
+async function createProjectRecord(data) {
   const tags = Array.isArray(data.tags) ? data.tags.join(',') : (data.tags || '');
   const fileLinks = data.file_links ? JSON.stringify(data.file_links) : '[]';
-  const result = contentDb.prepare(`
-    INSERT INTO projects(title, description, tags, cover_image, file_links, status)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(data.title, data.description || '', tags, data.cover_image || '', fileLinks, data.status || 'in-progress');
-  return contentDb.prepare('SELECT * FROM projects WHERE id = ?').get(result.lastInsertRowid);
+  const [result] = await pool.query(
+    `INSERT INTO projects(title, description, tags, cover_image, file_links, status)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [data.title, data.description || '', tags, data.cover_image || '', fileLinks, data.status || 'in-progress']
+  );
+  const [rows] = await pool.query('SELECT * FROM projects WHERE id = ?', [result.insertId]);
+  return rows[0];
 }
 
-function updateProjectRecord(id, data) {
+async function updateProjectRecord(id, data) {
   const tags = Array.isArray(data.tags) ? data.tags.join(',') : (data.tags || '');
   const fileLinks = data.file_links ? JSON.stringify(data.file_links) : '[]';
-  contentDb.prepare(`
-    UPDATE projects
-    SET title = ?, description = ?, tags = ?, cover_image = ?, file_links = ?, status = ?
-    WHERE id = ?
-  `).run(data.title, data.description || '', tags, data.cover_image || '', fileLinks, data.status || 'in-progress', id);
-  return contentDb.prepare('SELECT * FROM projects WHERE id = ?').get(id);
+  await pool.query(
+    `UPDATE projects
+     SET title = ?, description = ?, tags = ?, cover_image = ?, file_links = ?, status = ?
+     WHERE id = ?`,
+    [data.title, data.description || '', tags, data.cover_image || '', fileLinks, data.status || 'in-progress', id]
+  );
+  const [rows] = await pool.query('SELECT * FROM projects WHERE id = ?', [id]);
+  return rows[0];
 }
 
-app.get('/api/projects', (req, res) => {
-  const { tag, status } = req.query;
-  let rows;
-  if (tag) {
-    rows = contentDb.prepare('SELECT * FROM projects WHERE instr(tags, ?) > 0 ORDER BY created_at DESC').all(tag);
-  } else if (status) {
-    rows = contentDb.prepare('SELECT * FROM projects WHERE status = ? ORDER BY created_at DESC').all(status);
-  } else {
-    rows = contentDb.prepare('SELECT * FROM projects ORDER BY created_at DESC').all();
+app.get('/api/projects', async (req, res) => {
+  try {
+    const { tag, status } = req.query;
+    let rows;
+    if (tag) {
+      // MySQL uses LIKE for substring search instead of SQLite's instr().
+      [rows] = await pool.query(
+        'SELECT * FROM projects WHERE tags LIKE ? ORDER BY created_at DESC',
+        [`%${tag}%`]
+      );
+    } else if (status) {
+      [rows] = await pool.query('SELECT * FROM projects WHERE status = ? ORDER BY created_at DESC', [status]);
+    } else {
+      [rows] = await pool.query('SELECT * FROM projects ORDER BY created_at DESC');
+    }
+    res.json(rows.map(serializeProject));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  res.json(rows.map(serializeProject));
 });
 
-app.get('/api/projects/:id', (req, res) => {
-  const row = contentDb.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
-  if (!row) return res.status(404).json({ error: 'Project not found' });
-  res.json(serializeProject(row));
+app.get('/api/projects/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    if (!rows[0]) return res.status(404).json({ error: 'Project not found' });
+    res.json(serializeProject(rows[0]));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-app.post('/api/projects', (req, res) => {
-  const { title, description, tags, cover_image, file_links, status } = req.body;
-  if (!title) return res.status(400).json({ error: 'Title is required' });
-  const row = createProjectRecord({ title, description, tags, cover_image, file_links, status });
-  res.status(201).json(serializeProject(row));
+app.post('/api/projects', async (req, res) => {
+  try {
+    const { title, description, tags, cover_image, file_links, status } = req.body;
+    if (!title) return res.status(400).json({ error: 'Title is required' });
+    const row = await createProjectRecord({ title, description, tags, cover_image, file_links, status });
+    res.status(201).json(serializeProject(row));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-app.put('/api/projects/:id', (req, res) => {
-  const existing = contentDb.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Project not found' });
-  const row = updateProjectRecord(req.params.id, req.body);
-  res.json(serializeProject(row));
+app.put('/api/projects/:id', async (req, res) => {
+  try {
+    const [existingRows] = await pool.query('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    if (!existingRows[0]) return res.status(404).json({ error: 'Project not found' });
+    const row = await updateProjectRecord(req.params.id, req.body);
+    res.json(serializeProject(row));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-app.delete('/api/projects/:id', (req, res) => {
-  const existing = contentDb.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Project not found' });
-  contentDb.prepare('DELETE FROM projects WHERE id = ?').run(req.params.id);
-  res.json({ success: true, id: Number(req.params.id) });
+app.delete('/api/projects/:id', async (req, res) => {
+  try {
+    const [existingRows] = await pool.query('SELECT * FROM projects WHERE id = ?', [req.params.id]);
+    if (!existingRows[0]) return res.status(404).json({ error: 'Project not found' });
+    await pool.query('DELETE FROM projects WHERE id = ?', [req.params.id]);
+    res.json({ success: true, id: Number(req.params.id) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.post('/api/chat/upload', upload.array('files'), async (req, res) => {
   if (!req.files || !req.files.length) return res.status(400).json({ error: 'No files uploaded' });
   const sessionId = req.body.sessionId || `session-${Date.now()}`;
-  createSession.run(sessionId, null);
-  touchSession.run(sessionId);
+  await createSession(sessionId, null);
+  await touchSession(sessionId);
 
   const saved = [];
   for (const file of req.files) {
@@ -385,7 +496,9 @@ app.post('/api/chat/upload', upload.array('files'), async (req, res) => {
       size: file.size
     };
 
-    const result = insertAttachment.run(sessionId, file.originalname, storedPath, file.mimetype, JSON.stringify(metadata), null);
+    const attachmentId = await insertAttachment(
+      sessionId, file.originalname, storedPath, file.mimetype, JSON.stringify(metadata), null
+    );
     let analysis = null;
 
     try {
@@ -400,7 +513,7 @@ app.post('/api/chat/upload', upload.array('files'), async (req, res) => {
     }
 
     if (analysis) {
-      db.prepare('UPDATE attachments SET analysis = ? WHERE id = ?').run(analysis, result.lastInsertRowid);
+      await updateAttachmentAnalysis(attachmentId, analysis);
     }
 
     saved.push({ filename: file.originalname, url: storedPath, mimeType: file.mimetype, analysis });
@@ -409,13 +522,17 @@ app.post('/api/chat/upload', upload.array('files'), async (req, res) => {
   res.json({ saved, sessionId });
 });
 
-app.get('/api/chat/history/:sessionId', (req, res) => {
-  const sessionId = req.params.sessionId;
-  if (!sessionId) return res.status(400).json({ error: 'Missing sessionId' });
+app.get('/api/chat/history/:sessionId', async (req, res) => {
+  try {
+    const sessionId = req.params.sessionId;
+    if (!sessionId) return res.status(400).json({ error: 'Missing sessionId' });
 
-  const messages = getSessionMessages.all(sessionId);
-  const attachments = getAttachments.all(sessionId);
-  res.json({ sessionId, messages, attachments });
+    const messages = await getSessionMessages(sessionId);
+    const attachments = await getAttachments(sessionId);
+    res.json({ sessionId, messages, attachments });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 async function handleChatMessage(req, res) {
@@ -425,20 +542,20 @@ async function handleChatMessage(req, res) {
     const apiKey = process.env.OPENAI_API_KEY || apiKeyFromHeader;
     if (!apiKey) return res.status(500).json({ error: 'OpenAI API key is not configured on the server.' });
     if (!message || typeof message !== 'string') return res.status(400).json({ error: 'Missing chat message.' });
-    if (capReached()) {
-      console.warn('Daily usage cap reached:', getDailyUsage.get(getTodayKey()));
+    if (await capReached()) {
+      console.warn('Daily usage cap reached:', await getDailyUsage(getTodayKey()));
       return res.status(429).json({ error: 'Chat usage cap has been reached for today. Please try again tomorrow.' });
     }
 
     const sessionId = incomingSessionId || `session-${Date.now()}`;
-    createSession.run(sessionId, null);
-    touchSession.run(sessionId);
+    await createSession(sessionId, null);
+    await touchSession(sessionId);
 
-    const history = getSessionMessages.all(sessionId);
-    const attachments = getAttachments.all(sessionId);
+    const history = await getSessionMessages(sessionId);
+    const attachments = await getAttachments(sessionId);
     const attachmentSummaries = attachments.map(a => `${a.filename}: ${a.analysis || JSON.parse(a.description || '{}').originalName || 'uploaded file'}`);
 
-    insertMessage.run(sessionId, 'user', message, JSON.stringify(metadata || {}));
+    await insertMessage(sessionId, 'user', message, JSON.stringify(metadata || {}));
 
     const messages = buildChatMessages(history, message, attachmentSummaries);
     const streamEnabled = req.body.stream === true;
@@ -494,10 +611,10 @@ async function handleChatMessage(req, res) {
         }
       });
 
-      openAiResponse.body.on('end', () => {
+      openAiResponse.body.on('end', async () => {
         const estimatedTokens = approximateTokens(message) + approximateTokens(assistantText);
-        recordDailyUsage(estimatedTokens, estimatedTokens * TOKEN_COST_USD);
-        insertMessage.run(sessionId, 'assistant', assistantText, null);
+        await recordDailyUsage(estimatedTokens, estimatedTokens * TOKEN_COST_USD);
+        await insertMessage(sessionId, 'assistant', assistantText, null);
 
         const showEscalate = shouldEscalate(assistantText);
         const meta = JSON.stringify({ sessionId, escalate: showEscalate, waLink: showEscalate ? WHATSAPP_HANDOFF_URL : null });
@@ -517,8 +634,8 @@ async function handleChatMessage(req, res) {
     const usageTokens = data?.usage?.total_tokens || approximateTokens(message + reply);
     const usageCost = usageTokens * TOKEN_COST_USD;
 
-    recordDailyUsage(usageTokens, usageCost);
-    insertMessage.run(sessionId, 'assistant', reply, null);
+    await recordDailyUsage(usageTokens, usageCost);
+    await insertMessage(sessionId, 'assistant', reply, null);
 
     const escalate = shouldEscalate(reply);
     res.json({ sessionId, assistant: reply, escalate, waLink: escalate ? WHATSAPP_HANDOFF_URL : undefined, raw: data });
@@ -532,4 +649,14 @@ app.post('/api/chat', handleChatMessage);
 app.post('/chat', handleChatMessage);
 app.post('/api/chat/message', handleChatMessage);
 
-app.listen(PORT, () => console.log(`Server listening on http://localhost:${PORT}`));
+// initDb() must finish creating all tables BEFORE the server starts
+// accepting requests, otherwise the very first request could hit a
+// "table doesn't exist" error in a race condition.
+initDb()
+  .then(() => {
+    app.listen(PORT, () => console.log(`Server listening on http://localhost:${PORT}`));
+  })
+  .catch((err) => {
+    console.error('Failed to initialize database:', err);
+    process.exit(1);
+  });
